@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/hooks.ts","./src/main.tsx","./src/ui.tsx","./src/pages/activity.tsx","./src/pages/appointments.tsx","./src/pages/dashboard.tsx","./src/pages/doctors.tsx","./src/pages/login.tsx","./src/pages/patients.tsx","./src/pages/waitlist.tsx"],"version":"5.6.3"}
