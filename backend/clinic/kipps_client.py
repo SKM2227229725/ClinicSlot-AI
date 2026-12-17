@@ -41,7 +41,9 @@ def _request(method, path, json=None, params=None):
     if not configured():
         raise KippsError("Kipps is not configured (KIPPS_BASE_URL / KIPPS_API_KEY missing).")
     url = settings.KIPPS_BASE_URL + path
-    headers = {"Authorization": f"{settings.KIPPS_AUTH_PREFIX}{settings.KIPPS_API_KEY}", "Content-Type": "application/json"}
+    prefix = (settings.KIPPS_AUTH_PREFIX or "").strip()
+    auth_header = f"{prefix} {settings.KIPPS_API_KEY}" if prefix else settings.KIPPS_API_KEY
+    headers = {"Authorization": auth_header, "Content-Type": "application/json"}
     try:
         r = requests.request(method, url, json=json, params=params, headers=headers, timeout=settings.KIPPS_TIMEOUT_SECONDS)
     except requests.RequestException as e:
