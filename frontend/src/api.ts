@@ -35,7 +35,15 @@ export const api = {
   stats: () => request<Stats>("/stats/"),
   list: <T,>(resource: string, query = "") => request<{ results: T[] }>(`/${resource}/?${query}`).then((r) => r.results),
   act: <T,>(resource: string, id: number, action: string) => request<T>(`/${resource}/${id}/${action}/`, { method: "POST" }),
+  doctorSlots: (doctorId: number, date: string) =>
+    request<{ slots: SlotOption[] }>(`/doctors/${doctorId}/slots/?date=${encodeURIComponent(date)}`).then((r) => r.slots),
+  bookAppointment: (payload: { patient_name: string; patient_phone: string; doctor_id: number; slot_start: string }) =>
+    request<Appointment>("/appointments/", { method: "POST", body: JSON.stringify(payload) }),
+  createDoctor: (payload: { name: string; speciality: string; slot_minutes: number }) =>
+    request<Doctor>("/doctors/", { method: "POST", body: JSON.stringify(payload) }),
 };
+
+export interface SlotOption { start: string; label: string; }
 
 export interface Stats {
   upcoming: number; today: number; cancelled_7d: number; slots_recovered_7d: number; recovery_rate_7d: number;
