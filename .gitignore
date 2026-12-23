@@ -17,3 +17,5 @@ dist/
 *.bak
 backups/
 auth/
+
+celerybeat-schedule*

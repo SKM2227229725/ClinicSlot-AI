@@ -1,9 +1,10 @@
 from datetime import timedelta
 from unittest.mock import patch
 
+from django.test import override_settings
 from django.utils import timezone
 
-from clinic import kipps_client, services, tasks
+from clinic import automation, kipps_client, services, tasks
 from clinic.models import Appointment, AutomationLog, Escalation, Stage
 
 from .helpers import ClinicTestCase
@@ -27,6 +28,7 @@ class FollowUpTaskTests(ClinicTestCase):
         a.refresh_from_db()
         self.assertIsNone(a.reminder_sent_at)
 
+    @override_settings(KIPPS_WHATSAPP_AGENT_UUID="wa-agent-1")
     @patch("clinic.kipps_client.configured", return_value=True)
     @patch("clinic.kipps_client._request", return_value={"ok": True})
     def test_reminder_goes_out_once_when_kipps_configured(self, req, _):
@@ -81,3 +83,14 @@ class FollowUpTaskTests(ClinicTestCase):
         self.assertIn("clinicslot", body["tags"])
         p.refresh_from_db()
         self.assertEqual(p.kipps_contact_id, "c-1")
+
+    @override_settings(KIPPS_BASE_URL="https://api.kipps.example", KIPPS_API_KEY="k", KIPPS_WHATSAPP_AGENT_UUID="")
+    def test_whatsapp_skipped_when_agent_uuid_missing(self):
+        p = services.get_or_create_patient("9811111112", "Neha")
+        with patch("clinic.kipps_client.send_template") as send_mock:
+            ok = automation.send_whatsapp("REMINDER", p, p.phone, "reminder", ["Neha", "Anita", "Tomorrow"])
+        self.assertFalse(ok)
+        send_mock.assert_not_called()
+        entry = AutomationLog.objects.filter(kind="REMINDER", patient=p).latest("created_at")
+        self.assertEqual(entry.result, "SKIPPED")
+        self.assertEqual(entry.detail.get("reason"), "WhatsApp channel not connected")
