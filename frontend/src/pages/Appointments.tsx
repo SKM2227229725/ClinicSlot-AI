@@ -12,8 +12,13 @@ export default function Appointments() {
   const [showBook, setShowBook] = useState(false);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [doctorId, setDoctorId] = useState<number>(0);
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => {
+    const d = new Date();
+    if (d.getHours() >= 19) d.setDate(d.getDate() + 1);
+    return d.toISOString().slice(0, 10);
+  });
   const [slots, setSlots] = useState<SlotOption[]>([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
   const [slotStart, setSlotStart] = useState("");
   const [patientName, setPatientName] = useState("");
   const [patientPhone, setPatientPhone] = useState("");
@@ -30,12 +35,15 @@ export default function Appointments() {
 
   useEffect(() => {
     if (!showBook || !doctorId || !date) return;
+    setLoadingSlots(true);
+    setActionError(null);
     setSlots([]);
     setSlotStart("");
     api.doctorSlots(doctorId, date).then((s) => {
       setSlots(s);
       if (s.length) setSlotStart(s[0].start);
-    }).catch((e) => setActionError(e instanceof Error ? e.message : "Failed to load slots"));
+    }).catch((e) => setActionError(e instanceof Error ? e.message : "Failed to load slots"))
+      .finally(() => setLoadingSlots(false));
   }, [showBook, doctorId, date]);
 
   async function act(id: number, action: string) {
@@ -102,9 +110,10 @@ export default function Appointments() {
             </select>
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
               className="rounded border border-line bg-paper px-2.5 py-1.5 text-sm" />
-            <select value={slotStart} onChange={(e) => setSlotStart(e.target.value)} disabled={slots.length === 0}
+            <select value={slotStart} onChange={(e) => setSlotStart(e.target.value)} disabled={loadingSlots || slots.length === 0}
               className="rounded border border-line bg-paper px-2.5 py-1.5 text-sm">
-              {slots.length === 0 && <option value="">No free slots</option>}
+              {loadingSlots && <option value="">Loading slots...</option>}
+              {!loadingSlots && slots.length === 0 && <option value="">No free slots</option>}
               {slots.map((s) => <option key={s.start} value={s.start}>{s.label}</option>)}
             </select>
             <div className="sm:col-span-2 lg:col-span-5">
