@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { auth } from "./api";
 import Login from "./pages/Login";
+import Landing from "./pages/Landing";
+import { PrivacyPolicy, TermsOfService } from "./pages/Legal";
 import Dashboard from "./pages/Dashboard";
 import Appointments from "./pages/Appointments";
 import Patients from "./pages/Patients";
@@ -22,7 +24,17 @@ export default function App() {
     return () => window.removeEventListener("clinicslot-logout", out);
   }, []);
 
-  if (!token) return <Login onLogin={(t) => { auth.set(t); setToken(t); }} />;
+  if (!token) {
+    return (
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login onLogin={(t) => { auth.set(t); setToken(t); }} />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<TermsOfService />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    );
+  }
 
   return (
     <div className="flex min-h-screen">

@@ -110,12 +110,19 @@ export default function Appointments() {
             </select>
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
               className="rounded border border-line bg-paper px-2.5 py-1.5 text-sm" />
-            <select value={slotStart} onChange={(e) => setSlotStart(e.target.value)} disabled={loadingSlots || slots.length === 0}
-              className="rounded border border-line bg-paper px-2.5 py-1.5 text-sm">
-              {loadingSlots && <option value="">Loading slots...</option>}
-              {!loadingSlots && slots.length === 0 && <option value="">No free slots</option>}
-              {slots.map((s) => <option key={s.start} value={s.start}>{s.label}</option>)}
-            </select>
+            <div className="sm:col-span-2 lg:col-span-5">
+              <p className="mb-1.5 text-xs font-medium text-muted">Available Time Slots</p>
+              {loadingSlots && <p className="text-sm text-muted">Loading slots...</p>}
+              {!loadingSlots && slots.length === 0 && <p className="text-sm text-muted">No free slots for this date.</p>}
+              <div className="flex flex-wrap gap-2">
+                {slots.map((s) => (
+                  <button key={s.start} type="button" onClick={() => setSlotStart(s.start)}
+                    className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${slotStart === s.start ? "border-brand bg-brand text-white" : "border-line bg-paper text-ink hover:border-brand"}`}>
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="sm:col-span-2 lg:col-span-5">
               <button disabled={submitting || !slotStart} type="submit"
                 className="rounded bg-brand px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">
