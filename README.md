@@ -303,12 +303,27 @@ docker compose -f docker-compose.prod.yml --env-file backend/.env up -d --build
 
 | Component | Status | Notes |
 |---|---|---|
-| Django Backend, PostgreSQL & Migrations | **Verified** | `manage.py check`, `makemigrations --check`, and 39 tests pass |
+| Django Backend, PostgreSQL & Migrations | **Verified** | `manage.py check`, `makemigrations --check`, and 40 tests pass |
 | Booking, Waitlist & Race-Condition Locking | **Verified** | Verified via unit tests and live HTTP + Celery execution |
 | Celery Worker & Beat Scheduling | **Verified** | Executed against Redis and PostgreSQL |
 | React + TypeScript Dashboard | **Verified** | `tsc --noEmit` and `vite build` pass; all pages use live APIs |
 | Docker Compose Configuration | **Verified** | `docker compose -f docker-compose.prod.yml config -q` passes |
 | Live Kipps.AI WhatsApp & CRM Sync | **Not Verified** | Requires `KIPPS_BASE_URL`, `KIPPS_API_KEY`, and `KIPPS_WHATSAPP_AGENT_UUID` in `backend/.env` |
+
+### Live vs Simulated Integration Status
+
+| Feature | Status |
+|---|---|
+| Kipps credentials/API connectivity | Live verified |
+| Kipps Contacts and custom fields | Live API setup verified; patient sync evidence must be checked |
+| Booking and cancellation | Local backend verified |
+| Waitlist and race-condition handling | Local backend tests verified |
+| Celery scheduling | Reported locally; verify actual execution |
+| Kipps WhatsApp Agent | Blocked / not connected |
+| WhatsApp message delivery | Not verified |
+| Agent calls through simulator | Simulated |
+
+> **Note:** The Kipps.AI organization currently reports `whatsapp_integration_allowed=false` on the `Free` plan (`whatsapp_addon=null`). Live WhatsApp activation requires Kipps.AI support.
 
 ---
 

@@ -15,10 +15,13 @@ def log(kind, patient, result, **detail):
 
 
 def send_whatsapp(kind, patient, to_phone, template_key, params):
-    """Send an approved template through Kipps. Never pretends: SKIPPED if Kipps is not configured."""
+    """Send an approved template through Kipps. Never pretends: SKIPPED if Kipps or WhatsApp is not configured."""
     name = settings.TEMPLATES_WA[template_key]
     if not kipps_client.configured():
         log(kind, patient, "SKIPPED", reason="Kipps not configured", template=name, params=params)
+        return False
+    if not settings.KIPPS_WHATSAPP_AGENT_UUID:
+        log(kind, patient, "SKIPPED", reason="WhatsApp channel not connected", template=name, params=params)
         return False
     try:
         kipps_client.send_template(to_phone, name, params)
