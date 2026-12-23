@@ -108,7 +108,10 @@ export default function Appointments() {
               {slots.map((s) => <option key={s.start} value={s.start}>{s.label}</option>)}
             </select>
             <div className="sm:col-span-2 lg:col-span-5">
-              <Button disabled={submitting || !slotStart} type="submit">{submitting ? "Booking..." : "Confirm Booking"}</Button>
+              <button disabled={submitting || !slotStart} type="submit"
+                className="rounded bg-brand px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">
+                {submitting ? "Booking..." : "Confirm Booking"}
+              </button>
             </div>
           </form>
         </Card>

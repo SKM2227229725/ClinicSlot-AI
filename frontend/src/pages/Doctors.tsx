@@ -50,7 +50,10 @@ export default function Doctors() {
               className="rounded border border-line bg-paper px-2.5 py-1.5 text-sm" />
             <input type="number" min={5} max={120} value={slotMinutes} onChange={(e) => setSlotMinutes(Number(e.target.value))}
               className="rounded border border-line bg-paper px-2.5 py-1.5 text-sm" />
-            <Button disabled={saving} type="submit">{saving ? "Saving..." : "Save Doctor"}</Button>
+            <button disabled={saving} type="submit"
+              className="rounded bg-brand px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">
+              {saving ? "Saving..." : "Save Doctor"}
+            </button>
           </form>
         </Card>
       )}
