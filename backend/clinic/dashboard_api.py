@@ -1,10 +1,13 @@
 """Receptionist dashboard API (token auth, staff users only)."""
 from datetime import date, time, timedelta
+import hmac
+import os
 
+from django.db import transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 from rest_framework import serializers, viewsets
-from rest_framework.decorators import action, api_view
+from rest_framework.decorators import action, api_view, authentication_classes, permission_classes
 from rest_framework.response import Response
 
 from . import scheduling, services
@@ -235,3 +238,24 @@ def stats(request):
         "no_shows_7d": Appointment.objects.filter(status="NO_SHOW", updated_at__gte=week).count(),
         "stages": {s.value: Patient.objects.filter(stage=s.value).count() for s in Stage},
     })
+
+
+@api_view(["POST"])
+@authentication_classes([])
+@permission_classes([])
+def seed_demo_doctor(request):
+    secret = os.environ.get("SETUP_DEMO_SECRET", "")
+    sent = request.headers.get("X-Setup-Secret", "")
+    if not secret or not sent or not hmac.compare_digest(sent.encode(), secret.encode()):
+        return Response({"detail": "Forbidden"}, status=403)
+    with transaction.atomic():
+        clinic, _ = Clinic.objects.get_or_create(name="ClinicSlot Clinic", defaults={"timezone": "Asia/Kolkata"})
+        doc, created = Doctor.objects.get_or_create(
+            clinic=clinic,
+            name="Amit Kumar",
+            defaults={"speciality": "General Physician", "slot_minutes": 20, "is_active": True},
+        )
+        for wd in range(6):
+            DoctorAvailability.objects.get_or_create(doctor=doc, weekday=wd, start_time=time(9, 0), defaults={"end_time": time(13, 0)})
+            DoctorAvailability.objects.get_or_create(doctor=doc, weekday=wd, start_time=time(16, 0), defaults={"end_time": time(20, 0)})
+    return Response({"ok": True, "doctor_id": doc.id, "doctor": doc.name, "created": created})

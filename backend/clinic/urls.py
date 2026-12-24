@@ -23,6 +23,7 @@ def health(request):
 
 urlpatterns = [
     path("health/", health),
+    path("setup/seed-demo-doctor/", dash.seed_demo_doctor),
     path("auth/login/", obtain_auth_token),
     path("stats/", dash.stats),
     path("agent/get_available_slots", agent.GetAvailableSlots.as_view()),
